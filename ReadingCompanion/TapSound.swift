@@ -1,18 +1,28 @@
-import AudioToolbox
+import AVFoundation
 import Foundation
 
 enum TapSound {
-    private static var soundID: SystemSoundID = 0
+    private static var player: AVAudioPlayer?
 
     static func prepare() {
-        guard soundID == 0,
+        guard player == nil,
               let url = Bundle.main.url(forResource: "tap", withExtension: "wav") else { return }
-        AudioServicesCreateSystemSoundID(url as CFURL, &soundID)
+        player = try? AVAudioPlayer(contentsOf: url)
+        player?.volume = 1.0
+        player?.prepareToPlay()
     }
 
     static func play() {
         prepare()
-        guard soundID != 0 else { return }
-        AudioServicesPlaySystemSound(soundID)
+        guard let player else { return }
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+            player.currentTime = 0
+            player.play()
+        } catch {
+            print("TapSound: failed \(error)")
+        }
     }
 }

@@ -1,5 +1,4 @@
 import AVFoundation
-import AudioToolbox
 import SwiftUI
 import UIKit
 
@@ -20,6 +19,7 @@ struct ContentView: View {
     @State private var status = "正在准备…"
     @State private var showSettings = false
     @State private var address = ""
+    @State private var startingRecording = false
 
     @State private var apiKey = KeychainStore.read("opencode_api_key")
     @State private var model = UserDefaults.standard.string(forKey: "llm_model") ?? "deepseek-v4.1-flash"
@@ -300,8 +300,16 @@ struct ContentView: View {
         guard !isThinking, !tts.isSpeaking, !speech.isTranscribing else { return }
         if speech.isRecording {
             speech.endRecording()
-        } else {
-            TapSound.play()
+            return
+        }
+        guard !startingRecording else { return }
+        startingRecording = true
+        TapSound.play()
+        // Let the cue finish before switching the audio session to recording.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+            startingRecording = false
+            guard !isThinking, !tts.isSpeaking, !speech.isTranscribing,
+                  !speech.isRecording else { return }
             speech.beginRecording()
         }
     }
