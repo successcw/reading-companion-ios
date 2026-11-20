@@ -19,7 +19,6 @@ struct ContentView: View {
     @State private var status = "正在准备…"
     @State private var showSettings = false
     @State private var address = ""
-    @State private var startingRecording = false
 
     @State private var apiKey = KeychainStore.read("opencode_api_key")
     @State private var model = UserDefaults.standard.string(forKey: "llm_model") ?? "deepseek-v4.1-flash"
@@ -266,7 +265,6 @@ struct ContentView: View {
         .onTapGesture {
             toggleRecording()
         }
-        .animation(.easeOut(duration: 0.16), value: speech.isRecording)
     }
 
     private var catIndicator: some View {
@@ -302,16 +300,8 @@ struct ContentView: View {
             speech.endRecording()
             return
         }
-        guard !startingRecording else { return }
-        startingRecording = true
-        TapSound.play()
-        // Let the cue finish before switching the audio session to recording.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-            startingRecording = false
-            guard !isThinking, !tts.isSpeaking, !speech.isTranscribing,
-                  !speech.isRecording else { return }
-            speech.beginRecording()
-        }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        speech.beginRecording()
     }
 
     private var waveBars: some View {
@@ -348,7 +338,6 @@ struct ContentView: View {
 
     private func setup() {
         UIApplication.shared.isIdleTimerDisabled = true
-        TapSound.prepare()
         address = "http://\(LocalNetwork.bestAddress()):\(portText)/context"
         server.token = token
         server.onContext = { newContext in
