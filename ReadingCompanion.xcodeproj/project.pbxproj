@@ -15,7 +15,9 @@
 		8337C9D4B287CD6248BE4CA5 /* SpeechRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FD40E9796DD738CACE13E2 /* SpeechRecognizer.swift */; };
 		84F53DE2F5162A8958F38C42 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47293B90C040B905376EF995 /* ContentView.swift */; };
 		A1F75ABEA9AE9C30743D8F1D /* SwiftEdgeTTS in Frameworks */ = {isa = PBXBuildFile; productRef = B450816F2FB9271C684EAAF5 /* SwiftEdgeTTS */; };
+		B5471C2995A40935D2365D34 /* tap.wav in Resources */ = {isa = PBXBuildFile; fileRef = B20EEEBDFED0A785B083DBCD /* tap.wav */; };
 		BDED6241152D8E51A27A35E0 /* ReadingCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C55BAC9D1AA0B0A24010B9 /* ReadingCompanionApp.swift */; };
+		D8A5828419D146DA66B756CC /* TapSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = C534201354AD41CF4A8FCF0A /* TapSound.swift */; };
 		E9994E90356CF8C0E35D2A3B /* TencentASRClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03695F81988632354AF7E5F4 /* TencentASRClient.swift */; };
 /* End PBXBuildFile section */
 
@@ -29,7 +31,9 @@
 		7CA0213E4B74E60582AD8A34 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		94FD40E9796DD738CACE13E2 /* SpeechRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognizer.swift; sourceTree = "<group>"; };
 		9DA5101423DCF43C13EE1671 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B20EEEBDFED0A785B083DBCD /* tap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = tap.wav; sourceTree = "<group>"; };
 		BC923E86354AA51C1F9D3FB8 /* ReadingCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ReadingCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C534201354AD41CF4A8FCF0A /* TapSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapSound.swift; sourceTree = "<group>"; };
 		CEFA9B422BFA4777FA33466E /* SwiftEdgeTTS */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SwiftEdgeTTS; path = Vendor/SwiftEdgeTTS; sourceTree = SOURCE_ROOT; };
 		F010A6122F93DA29BB69DF1F /* LocalHTTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalHTTPServer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -82,10 +86,20 @@
 				0736FBED985C963989256228 /* Models.swift */,
 				12C55BAC9D1AA0B0A24010B9 /* ReadingCompanionApp.swift */,
 				94FD40E9796DD738CACE13E2 /* SpeechRecognizer.swift */,
+				C534201354AD41CF4A8FCF0A /* TapSound.swift */,
 				03695F81988632354AF7E5F4 /* TencentASRClient.swift */,
 				2081C17F598F3A0E2AA12067 /* TTSPlayer.swift */,
+				D30243CBA22A40A38FFD268A /* Resources */,
 			);
 			path = ReadingCompanion;
+			sourceTree = "<group>";
+		};
+		D30243CBA22A40A38FFD268A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B20EEEBDFED0A785B083DBCD /* tap.wav */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -153,6 +167,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5F38E9A34E2C4DB90C147A6E /* Assets.xcassets in Resources */,
+				B5471C2995A40935D2365D34 /* tap.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -170,6 +185,7 @@
 				BDED6241152D8E51A27A35E0 /* ReadingCompanionApp.swift in Sources */,
 				8337C9D4B287CD6248BE4CA5 /* SpeechRecognizer.swift in Sources */,
 				579C605F1DAF1DF4D8923949 /* TTSPlayer.swift in Sources */,
+				D8A5828419D146DA66B756CC /* TapSound.swift in Sources */,
 				E9994E90356CF8C0E35D2A3B /* TencentASRClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
