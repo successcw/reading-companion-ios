@@ -19,6 +19,7 @@ struct ContentView: View {
     @State private var status = "正在准备…"
     @State private var showSettings = false
     @State private var address = ""
+    @State private var pillTouching = false
 
     @State private var apiKey = KeychainStore.read("opencode_api_key")
     @State private var model = UserDefaults.standard.string(forKey: "llm_model") ?? "deepseek-v4.1-flash"
@@ -262,9 +263,19 @@ struct ContentView: View {
             )
         )
         .contentShape(Capsule())
-        .onTapGesture {
-            toggleRecording()
-        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard !pillTouching else { return }
+                    pillTouching = true
+                    guard !isThinking, !tts.isSpeaking, !speech.isTranscribing else { return }
+                    Haptics.tap()
+                    toggleRecording()
+                }
+                .onEnded { _ in
+                    pillTouching = false
+                }
+        )
     }
 
     private var catIndicator: some View {
@@ -298,10 +309,9 @@ struct ContentView: View {
         guard !isThinking, !tts.isSpeaking, !speech.isTranscribing else { return }
         if speech.isRecording {
             speech.endRecording()
-            return
+        } else {
+            speech.beginRecording()
         }
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        speech.beginRecording()
     }
 
     private var waveBars: some View {
@@ -338,6 +348,7 @@ struct ContentView: View {
 
     private func setup() {
         UIApplication.shared.isIdleTimerDisabled = true
+        Haptics.prepare()
         address = "http://\(LocalNetwork.bestAddress()):\(portText)/context"
         server.token = token
         server.onContext = { newContext in
@@ -571,5 +582,19 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+}
+
+
+private enum Haptics {
+    private static let impact = UIImpactFeedbackGenerator(style: .rigid)
+
+    static func prepare() {
+        impact.prepare()
+    }
+
+    static func tap() {
+        impact.impactOccurred(intensity: 1.0)
+        impact.prepare()
     }
 }
