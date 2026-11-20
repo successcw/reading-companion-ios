@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import SwiftUI
 import UIKit
 
@@ -248,12 +249,24 @@ struct ContentView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(.white.opacity(0.5), lineWidth: 1))
+        .background {
+            if speech.isRecording {
+                Capsule().fill(orange.opacity(0.20))
+            } else {
+                Capsule().fill(.ultraThinMaterial)
+            }
+        }
+        .overlay(
+            Capsule().stroke(
+                speech.isRecording ? orange.opacity(0.55) : .white.opacity(0.5),
+                lineWidth: speech.isRecording ? 1.5 : 1
+            )
+        )
         .contentShape(Capsule())
         .onTapGesture {
             toggleRecording()
         }
+        .animation(.easeOut(duration: 0.16), value: speech.isRecording)
     }
 
     private var catIndicator: some View {
@@ -288,6 +301,7 @@ struct ContentView: View {
         if speech.isRecording {
             speech.endRecording()
         } else {
+            TapSound.play()
             speech.beginRecording()
         }
     }
@@ -326,6 +340,7 @@ struct ContentView: View {
 
     private func setup() {
         UIApplication.shared.isIdleTimerDisabled = true
+        TapSound.prepare()
         address = "http://\(LocalNetwork.bestAddress()):\(portText)/context"
         server.token = token
         server.onContext = { newContext in
