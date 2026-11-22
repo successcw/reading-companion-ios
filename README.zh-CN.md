@@ -13,7 +13,7 @@
 - **停止回答**：橘猫在想或朗读时，点右侧停止按钮，可中断 LLM 流式输出和 TTS；
 - **腾讯云一句话识别**：可选，中文准确率更好；没配密钥时回退 Apple Speech；
 - **本地 HTTP 桥接**：接收书名、章节、页码、进度、当前页正文；
-- **局域网发现**：回应 Kindle 插件在 UDP `8791` 的发现请求，热点/家庭 WiFi 切换后不用改 `config.lua`；
+- **局域网发现**：通过 Bonjour 发布 `_reading-companion._tcp`，并回应 Kindle 插件 UDP `8791` 发现请求；TXT 不含密钥；
 - **OpenCode Go 流式回答**：`https://opencode.ai/zen/go/v1`，默认 `deepseek-v4.1-flash`；
 - **Edge TTS**：逐句合成，第一句会在全文写完前开始播放；
 - **AirPods 播放**：识别用手机麦克风，播放走 AirPods；

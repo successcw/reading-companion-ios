@@ -16,6 +16,12 @@ final class LocalHTTPServer: ObservableObject {
         guard let nwPort = NWEndpoint.Port(rawValue: port) else { return }
         do {
             let listener = try NWListener(using: .tcp, on: nwPort)
+            let txt = NWTXTRecord(["v": "1", "path": "/context"])
+            listener.service = NWListener.Service(
+                name: "橘猫陪读",
+                type: "_reading-companion._tcp",
+                txtRecord: txt
+            )
             listener.newConnectionHandler = { [weak self] connection in
                 self?.handle(connection)
             }

@@ -28,6 +28,7 @@ targets:
         NSMicrophoneUsageDescription: "用于语音向橘猫陪读提问。"
         NSSpeechRecognitionUsageDescription: "用于把你说的话转成文字。"
         NSLocalNetworkUsageDescription: "用于接收同一热点下 Kindle 上报的阅读进度。"
+        NSBonjourServices: ["_reading-companion._tcp"]
         UIBackgroundModes: [audio]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

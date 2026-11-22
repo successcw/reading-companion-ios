@@ -13,7 +13,7 @@
 - **Stop answering**: while the cat is thinking or speaking, tap the stop button to cancel the LLM stream and TTS.
 - **Tencent Cloud one-sentence ASR**: optional, better Chinese accuracy; falls back to Apple Speech when no keys are configured.
 - **Local HTTP bridge**: receives book, chapter, page, progress, and page text from KOReader.
-- **LAN discovery**: answers the Kindle plugin's UDP discovery on port `8791`, so switching between hotspot and home Wi-Fi does not require editing `config.lua`.
+- **LAN discovery**: advertises `_reading-companion._tcp` via Bonjour and answers the Kindle plugin's UDP discovery on port `8791`; TXT records contain no secret.
 - **OpenCode Go streaming**: `https://opencode.ai/zen/go/v1`, default model `deepseek-v4.1-flash`.
 - **Edge TTS**: sentence-by-sentence synthesis, so the first sentence starts before the full answer is written.
 - **AirPods output**: keeps the iPhone microphone for ASR and routes playback to AirPods when connected.
