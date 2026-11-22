@@ -17,6 +17,12 @@ final class DiscoveryResponder {
 
     func start() {
         stop()
+#if targetEnvironment(simulator)
+        // A simulator shares the Mac's network. Answering discovery from the
+        // Mac would make Kindle send page data to the Mac instead of the phone.
+        print("Discovery: disabled in simulator")
+        return
+#else
         guard let port = NWEndpoint.Port(rawValue: 8791) else { return }
         do {
             let listener = try NWListener(using: .udp, on: port)
@@ -28,6 +34,7 @@ final class DiscoveryResponder {
         } catch {
             print("Discovery: listener failed \(error)")
         }
+#endif
     }
 
     func stop() {
