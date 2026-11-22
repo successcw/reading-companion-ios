@@ -13,6 +13,7 @@
 - **停止回答**：橘猫在想或朗读时，点右侧停止按钮，可中断 LLM 流式输出和 TTS；
 - **腾讯云一句话识别**：可选，中文准确率更好；没配密钥时回退 Apple Speech；
 - **本地 HTTP 桥接**：接收书名、章节、页码、进度、当前页正文；
+- **局域网发现**：回应 Kindle 插件在 UDP `8791` 的发现请求，热点/家庭 WiFi 切换后不用改 `config.lua`；
 - **OpenCode Go 流式回答**：`https://opencode.ai/zen/go/v1`，默认 `deepseek-v4.1-flash`；
 - **Edge TTS**：逐句合成，第一句会在全文写完前开始播放；
 - **AirPods 播放**：识别用手机麦克风，播放走 AirPods；
@@ -97,8 +98,8 @@ https://opencode.ai/zen/go/v1
 
 1. iPhone 打开个人热点；
 2. Kindle 连接该热点；
-3. App 首页显示类似 `http://172.20.10.1:8790/context`；
-4. 把这个地址和 Token 填进 KOReader 插件的 `config.lua`。
+3. Kindle 插件会向 UDP `8791` 广播 `READING_COMPANION_DISCOVER_V1`，App 自动回复当前同网段地址；
+4. 如果路由器阻止广播，再把 App 首页地址手动填进 KOReader 插件 `config.lua`。
 
 ## 隐私
 

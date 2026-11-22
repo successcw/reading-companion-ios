@@ -96,6 +96,16 @@ enum LocalNetwork {
         return results
     }
 
+    static func address(matching remote: String) -> String {
+        let prefix = remote.split(separator: ".").prefix(3).joined(separator: ".")
+        if !prefix.isEmpty {
+            if let sameSubnet = ipv4Addresses().first(where: { $0.hasPrefix(prefix + ".") }) {
+                return sameSubnet
+            }
+        }
+        return bestAddress()
+    }
+
     static func bestAddress() -> String {
         let addresses = ipv4Addresses()
         if let hotspot = addresses.first(where: { $0.hasPrefix("172.20.10.") }) {

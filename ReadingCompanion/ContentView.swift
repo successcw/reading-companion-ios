@@ -19,6 +19,7 @@ struct ContentView: View {
     @State private var status = "正在准备…"
     @State private var showSettings = false
     @State private var address = ""
+    @State private var discovery: DiscoveryResponder?
     @State private var pillTouching = false
 
     @State private var apiKey = KeychainStore.read("opencode_api_key")
@@ -74,6 +75,7 @@ struct ContentView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             speech.stop()
             server.stop()
+            discovery?.stop()
             tts.stop()
         }
         .sheet(isPresented: $showSettings) {
@@ -374,6 +376,9 @@ struct ContentView: View {
     private func restartServer() {
         let port = UInt16(portText) ?? 8790
         server.start(port: port)
+        discovery?.stop()
+        discovery = DiscoveryResponder(serverPort: port)
+        discovery?.start()
         address = "http://\(LocalNetwork.bestAddress()):\(port)/context"
     }
 

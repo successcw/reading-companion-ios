@@ -13,6 +13,7 @@
 - **Stop answering**: while the cat is thinking or speaking, tap the stop button to cancel the LLM stream and TTS.
 - **Tencent Cloud one-sentence ASR**: optional, better Chinese accuracy; falls back to Apple Speech when no keys are configured.
 - **Local HTTP bridge**: receives book, chapter, page, progress, and page text from KOReader.
+- **LAN discovery**: answers the Kindle plugin's UDP discovery on port `8791`, so switching between hotspot and home Wi-Fi does not require editing `config.lua`.
 - **OpenCode Go streaming**: `https://opencode.ai/zen/go/v1`, default model `deepseek-v4.1-flash`.
 - **Edge TTS**: sentence-by-sentence synthesis, so the first sentence starts before the full answer is written.
 - **AirPods output**: keeps the iPhone microphone for ASR and routes playback to AirPods when connected.
@@ -97,8 +98,8 @@ The app uses `/chat/completions` and sends the required `x-opencode-session` hea
 
 1. iPhone opens Personal Hotspot.
 2. Kindle joins that hotspot.
-3. The app shows an address like `http://172.20.10.1:8790/context`.
-4. Put that address and token into the KOReader plugin's `config.lua`.
+3. The Kindle plugin broadcasts `READING_COMPANION_DISCOVER_V1` on UDP `8791`; the app replies with the current subnet address.
+4. If router broadcast isolation blocks discovery, copy the address shown in the app into the plugin's `config.lua`.
 
 ## Privacy
 
