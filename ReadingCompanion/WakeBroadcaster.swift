@@ -5,9 +5,7 @@ import Foundation
 /// the current page immediately instead of waiting for the 30s retry timer.
 enum WakeBroadcaster {
     private static let port: UInt16 = 8792
-    private static let message = "READING_COMPANION_WAKE_V1"
-
-    static func send() {
+    static func send(url: String? = nil) {
         let fd = socket(AF_INET, SOCK_DGRAM, 0)
         guard fd >= 0 else { return }
         defer { close(fd) }
@@ -20,6 +18,7 @@ enum WakeBroadcaster {
         address.sin_port = port.bigEndian
         address.sin_addr.s_addr = in_addr_t(INADDR_BROADCAST)
 
+        let message = "READING_COMPANION_WAKE_V1" + (url.map { "|" + $0 } ?? "")
         let bytes = Array(message.utf8)
         withUnsafePointer(to: &address) { pointer in
             pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { sockaddrPointer in

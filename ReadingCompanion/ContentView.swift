@@ -73,7 +73,7 @@ struct ContentView: View {
             partial = value
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { WakeBroadcaster.send() }
+            if phase == .active { WakeBroadcaster.send(url: address) }
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
@@ -370,7 +370,7 @@ struct ContentView: View {
             speech.contextualStrings = phrases
         }
         restartServer()
-        WakeBroadcaster.send()
+        WakeBroadcaster.send(url: address)
         speech.configureTencent(secretId: tencentSecretId,
                                 secretKey: tencentSecretKey,
                                 region: tencentRegion)
