@@ -21,7 +21,7 @@ struct ContentView: View {
     @State private var showSettings = false
     @State private var address = ""
     @State private var discovery: DiscoveryResponder?
-    @State private var wakeTimer: Timer?
+    @State private var networkWatcher: NetworkChangeWatcher?
     @State private var pillTouching = false
 
     @State private var apiKey = KeychainStore.read("opencode_api_key")
@@ -81,8 +81,8 @@ struct ContentView: View {
             speech.stop()
             server.stop()
             discovery?.stop()
-            wakeTimer?.invalidate()
-            wakeTimer = nil
+            networkWatcher?.stop()
+            networkWatcher = nil
             tts.stop()
         }
         .sheet(isPresented: $showSettings) {
@@ -373,7 +373,7 @@ struct ContentView: View {
             speech.contextualStrings = phrases
         }
         restartServer()
-        startWakeHeartbeat()
+        startNetworkWatcher()
         speech.configureTencent(secretId: tencentSecretId,
                                 secretKey: tencentSecretKey,
                                 region: tencentRegion)
@@ -381,14 +381,15 @@ struct ContentView: View {
         speech.start()
     }
 
-    private func startWakeHeartbeat() {
-        wakeTimer?.invalidate()
-        let timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+    private func startNetworkWatcher() {
+        WakeBroadcaster.send(url: address)
+        networkWatcher?.stop()
+        let watcher = NetworkChangeWatcher()
+        watcher.onChange = {
             WakeBroadcaster.send(url: "http://\(LocalNetwork.bestAddress()):\(portText)/context")
         }
-        RunLoop.main.add(timer, forMode: .common)
-        wakeTimer = timer
-        WakeBroadcaster.send(url: address)
+        watcher.start()
+        networkWatcher = watcher
     }
 
     private func restartServer() {
