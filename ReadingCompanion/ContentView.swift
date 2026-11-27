@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var speech = SpeechRecognizer()
     @StateObject private var tts = TTSPlayer()
     @StateObject private var server = LocalHTTPServer()
@@ -70,6 +71,9 @@ struct ContentView: View {
             // Show the user's sentence as soon as Apple Speech emits partials,
             // not only after the assistant starts replying.
             partial = value
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { WakeBroadcaster.send() }
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
@@ -366,6 +370,7 @@ struct ContentView: View {
             speech.contextualStrings = phrases
         }
         restartServer()
+        WakeBroadcaster.send()
         speech.configureTencent(secretId: tencentSecretId,
                                 secretKey: tencentSecretKey,
                                 region: tencentRegion)
