@@ -8,12 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		1CCFEAB208A832788FB89F0A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0736FBED985C963989256228 /* Models.swift */; };
+		3334B79FB5C17A9B26DF2274 /* NetworkChangeWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8422A71547B9C9D74B4650C /* NetworkChangeWatcher.swift */; };
 		4743B09C4792AE61C83F83BA /* LocalHTTPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F010A6122F93DA29BB69DF1F /* LocalHTTPServer.swift */; };
+		4D2EAB30CD89068232A36111 /* DiscoveryResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3791758112F8B3F5A8BC9D4C /* DiscoveryResponder.swift */; };
 		579C605F1DAF1DF4D8923949 /* TTSPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2081C17F598F3A0E2AA12067 /* TTSPlayer.swift */; };
 		5E1A803ABC3E929C9EACAADC /* LLMClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB9124F6B2EA93A06601D93 /* LLMClient.swift */; };
 		5F38E9A34E2C4DB90C147A6E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9DA5101423DCF43C13EE1671 /* Assets.xcassets */; };
 		8337C9D4B287CD6248BE4CA5 /* SpeechRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FD40E9796DD738CACE13E2 /* SpeechRecognizer.swift */; };
 		84F53DE2F5162A8958F38C42 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47293B90C040B905376EF995 /* ContentView.swift */; };
+		A13EFFA77136A0B2B770B7FF /* WakeBroadcaster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15931B165782AF4ED6D612CA /* WakeBroadcaster.swift */; };
 		A1F75ABEA9AE9C30743D8F1D /* SwiftEdgeTTS in Frameworks */ = {isa = PBXBuildFile; productRef = B450816F2FB9271C684EAAF5 /* SwiftEdgeTTS */; };
 		BDED6241152D8E51A27A35E0 /* ReadingCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C55BAC9D1AA0B0A24010B9 /* ReadingCompanionApp.swift */; };
 		E9994E90356CF8C0E35D2A3B /* TencentASRClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03695F81988632354AF7E5F4 /* TencentASRClient.swift */; };
@@ -23,12 +26,15 @@
 		03695F81988632354AF7E5F4 /* TencentASRClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TencentASRClient.swift; sourceTree = "<group>"; };
 		0736FBED985C963989256228 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		12C55BAC9D1AA0B0A24010B9 /* ReadingCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingCompanionApp.swift; sourceTree = "<group>"; };
+		15931B165782AF4ED6D612CA /* WakeBroadcaster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeBroadcaster.swift; sourceTree = "<group>"; };
 		2081C17F598F3A0E2AA12067 /* TTSPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSPlayer.swift; sourceTree = "<group>"; };
+		3791758112F8B3F5A8BC9D4C /* DiscoveryResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryResponder.swift; sourceTree = "<group>"; };
 		47293B90C040B905376EF995 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6BB9124F6B2EA93A06601D93 /* LLMClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMClient.swift; sourceTree = "<group>"; };
 		7CA0213E4B74E60582AD8A34 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		94FD40E9796DD738CACE13E2 /* SpeechRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognizer.swift; sourceTree = "<group>"; };
 		9DA5101423DCF43C13EE1671 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B8422A71547B9C9D74B4650C /* NetworkChangeWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkChangeWatcher.swift; sourceTree = "<group>"; };
 		BC923E86354AA51C1F9D3FB8 /* ReadingCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ReadingCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CEFA9B422BFA4777FA33466E /* SwiftEdgeTTS */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SwiftEdgeTTS; path = Vendor/SwiftEdgeTTS; sourceTree = SOURCE_ROOT; };
 		F010A6122F93DA29BB69DF1F /* LocalHTTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalHTTPServer.swift; sourceTree = "<group>"; };
@@ -76,14 +82,17 @@
 			children = (
 				9DA5101423DCF43C13EE1671 /* Assets.xcassets */,
 				47293B90C040B905376EF995 /* ContentView.swift */,
+				3791758112F8B3F5A8BC9D4C /* DiscoveryResponder.swift */,
 				7CA0213E4B74E60582AD8A34 /* Info.plist */,
 				6BB9124F6B2EA93A06601D93 /* LLMClient.swift */,
 				F010A6122F93DA29BB69DF1F /* LocalHTTPServer.swift */,
 				0736FBED985C963989256228 /* Models.swift */,
+				B8422A71547B9C9D74B4650C /* NetworkChangeWatcher.swift */,
 				12C55BAC9D1AA0B0A24010B9 /* ReadingCompanionApp.swift */,
 				94FD40E9796DD738CACE13E2 /* SpeechRecognizer.swift */,
 				03695F81988632354AF7E5F4 /* TencentASRClient.swift */,
 				2081C17F598F3A0E2AA12067 /* TTSPlayer.swift */,
+				15931B165782AF4ED6D612CA /* WakeBroadcaster.swift */,
 			);
 			path = ReadingCompanion;
 			sourceTree = "<group>";
@@ -164,13 +173,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				84F53DE2F5162A8958F38C42 /* ContentView.swift in Sources */,
+				4D2EAB30CD89068232A36111 /* DiscoveryResponder.swift in Sources */,
 				5E1A803ABC3E929C9EACAADC /* LLMClient.swift in Sources */,
 				4743B09C4792AE61C83F83BA /* LocalHTTPServer.swift in Sources */,
 				1CCFEAB208A832788FB89F0A /* Models.swift in Sources */,
+				3334B79FB5C17A9B26DF2274 /* NetworkChangeWatcher.swift in Sources */,
 				BDED6241152D8E51A27A35E0 /* ReadingCompanionApp.swift in Sources */,
 				8337C9D4B287CD6248BE4CA5 /* SpeechRecognizer.swift in Sources */,
 				579C605F1DAF1DF4D8923949 /* TTSPlayer.swift in Sources */,
 				E9994E90356CF8C0E35D2A3B /* TencentASRClient.swift in Sources */,
+				A13EFFA77136A0B2B770B7FF /* WakeBroadcaster.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

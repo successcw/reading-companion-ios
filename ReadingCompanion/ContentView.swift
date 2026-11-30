@@ -73,8 +73,22 @@ struct ContentView: View {
             // not only after the assistant starts replying.
             partial = value
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { WakeBroadcaster.send(url: address) }
+        .onChange(of: scenePhase) { old, phase in
+            switch phase {
+            case .background:
+                // iOS stops the listening sockets in the background and they
+                // do not come back by themselves. Close them cleanly here...
+                server.stop()
+                discovery?.stop()
+            case .active where old == .background || !server.isRunning:
+                // ...and open them again on return. Control Centre or a system
+                // alert only pass through .inactive and leave them alone.
+                // The wake packet goes out from server.onReady, once the
+                // listener really accepts connections.
+                restartServer()
+            default:
+                break
+            }
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
@@ -372,6 +386,14 @@ struct ContentView: View {
             phrases.append(contentsOf: pieces.prefix(6))
             speech.contextualStrings = phrases
         }
+        server.onReady = {
+            let port = UInt16(portText) ?? 8790
+            WakeBroadcaster.send(serverPort: port)
+            // Once more in case the first packet was lost.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                if server.isRunning { WakeBroadcaster.send(serverPort: port) }
+            }
+        }
         restartServer()
         startNetworkWatcher()
         speech.configureTencent(secretId: tencentSecretId,
@@ -382,11 +404,18 @@ struct ContentView: View {
     }
 
     private func startNetworkWatcher() {
-        WakeBroadcaster.send(url: address)
         networkWatcher?.stop()
         let watcher = NetworkChangeWatcher()
         watcher.onChange = {
-            WakeBroadcaster.send(url: "http://\(LocalNetwork.bestAddress()):\(portText)/context")
+            address = "http://\(LocalNetwork.bestAddress()):\(portText)/context"
+            let port = UInt16(portText) ?? 8790
+            // Interfaces are often not configured yet when the path changes
+            // (the hotspot bridge appears a moment after the Kindle joins).
+            for delay in [0.0, 1.0, 3.0] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    if server.isRunning { WakeBroadcaster.send(serverPort: port) }
+                }
+            }
         }
         watcher.start()
         networkWatcher = watcher

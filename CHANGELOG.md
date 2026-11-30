@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Send the wake packet on every local network with that network's own address, and directly to the Kindle that last synced, so it also arrives while sharing the hotspot.
+- Pick the reply address by netmask and handle IPv4-mapped remote addresses.
+- Fix: after the app had been in the background, the Kindle could not reach it until the app was killed. The server now stops in the background, restarts on return, recovers from failed/waiting listeners, and the wake packet is sent only once it accepts connections.
+- Stop advertising the Bonjour service; the Kindle plugin no longer uses it.
 - Add push-to-talk interaction: tap to record, tap again to send.
 - Add stop button to cancel an in-flight LLM response and TTS.
 - Show cat state frames: side-profile listening pose and talking mouth.

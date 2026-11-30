@@ -25,9 +25,23 @@ final class DiscoveryResponder {
 #else
         guard let port = NWEndpoint.Port(rawValue: 8791) else { return }
         do {
-            let listener = try NWListener(using: .udp, on: port)
+            let parameters = NWParameters.udp
+            parameters.allowLocalEndpointReuse = true
+            let listener = try NWListener(using: parameters, on: port)
             listener.newConnectionHandler = { [weak self] connection in
                 self?.handle(connection)
+            }
+            listener.stateUpdateHandler = { [weak self] state in
+                switch state {
+                case .failed, .waiting:
+                    // Restart if the system drops the socket or cannot bind yet.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        guard let self, self.listener === listener else { return }
+                        self.start()
+                    }
+                default:
+                    break
+                }
             }
             listener.start(queue: queue)
             self.listener = listener

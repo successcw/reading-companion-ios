@@ -9,19 +9,25 @@ final class LocalHTTPServer: ObservableObject {
     @Published private(set) var isRunning = false
 
     var onContext: ((ReadingContext) -> Void)?
+    /// Called on the main queue each time the listener starts accepting
+    /// connections. The Kindle is only told to send once this has happened.
+    var onReady: (() -> Void)?
     var token: String = "change-me"
+
+    /// False after stop(): no automatic restarts then.
+    private var wantRunning = false
 
     func start(port: UInt16 = 8787) {
         stop()
+        wantRunning = true
+        self.port = port
         guard let nwPort = NWEndpoint.Port(rawValue: port) else { return }
         do {
-            let listener = try NWListener(using: .tcp, on: nwPort)
-            let txt = NWTXTRecord(["v": "1", "path": "/context"])
-            listener.service = NWListener.Service(
-                name: "橘猫陪读",
-                type: "_reading-companion._tcp",
-                txtRecord: txt
-            )
+            // Reuse the port at once: the previous listener may still be
+            // closing when the app returns to the foreground.
+            let parameters = NWParameters.tcp
+            parameters.allowLocalEndpointReuse = true
+            let listener = try NWListener(using: parameters, on: nwPort)
             listener.newConnectionHandler = { [weak self] connection in
                 self?.handle(connection)
             }
@@ -29,9 +35,23 @@ final class LocalHTTPServer: ObservableObject {
                 guard let self else { return }
                 switch state {
                 case .ready:
-                    DispatchQueue.main.async { self.isRunning = true }
-                case .failed, .cancelled:
-                    DispatchQueue.main.async { self.isRunning = false }
+                    DispatchQueue.main.async {
+                        guard self.listener === listener else { return }
+                        self.isRunning = true
+                        self.onReady?()
+                    }
+                case .failed, .waiting:
+                    // Bring the listener back if the system tears it down or
+                    // cannot bind yet. Ignore events from an old listener.
+                    DispatchQueue.main.async {
+                        guard self.listener === listener else { return }
+                        self.isRunning = false
+                        self.scheduleRestart(after: 1, current: listener)
+                    }
+                case .cancelled:
+                    DispatchQueue.main.async {
+                        if self.listener === listener || self.listener == nil { self.isRunning = false }
+                    }
                 default:
                     break
                 }
@@ -41,10 +61,24 @@ final class LocalHTTPServer: ObservableObject {
             listener.start(queue: queue)
         } catch {
             isRunning = false
+            let port = self.port
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self, self.listener == nil, self.wantRunning else { return }
+                self.start(port: port)
+            }
+        }
+    }
+
+    private func scheduleRestart(after delay: Double, current: NWListener) {
+        let port = self.port
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, self.listener === current, self.wantRunning, !self.isRunning else { return }
+            self.start(port: port)
         }
     }
 
     func stop() {
+        wantRunning = false
         listener?.cancel()
         listener = nil
         isRunning = false
@@ -125,6 +159,12 @@ final class LocalHTTPServer: ObservableObject {
         }
         do {
             let context = try JSONDecoder().decode(ReadingContext.self, from: request.body)
+            if case let .hostPort(host, _) = connection.endpoint {
+                let remote = LocalNetwork.normalize("\(host)")
+                if LocalNetwork.number(from: remote) != nil, remote != WakeBroadcaster.lastClientIP {
+                    WakeBroadcaster.lastClientIP = remote
+                }
+            }
             DispatchQueue.main.async { [weak self] in
                 self?.onContext?(context)
             }

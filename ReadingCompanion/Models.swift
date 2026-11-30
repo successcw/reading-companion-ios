@@ -72,7 +72,8 @@ enum LocalNetwork {
         defer { freeifaddrs(ifaddr) }
         for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
             let interface = ptr.pointee
-            let family = interface.ifa_addr.pointee.sa_family
+            guard let sa = interface.ifa_addr else { continue }
+            let family = sa.pointee.sa_family
             guard family == AF_INET else { continue }
             let name = String(cString: interface.ifa_name)
             guard name != "lo0" else { continue }
@@ -96,17 +97,89 @@ enum LocalNetwork {
         return results
     }
 
-    static func address(matching remote: String) -> String {
-        let prefix = remote.split(separator: ".").prefix(3).joined(separator: ".")
-        if !prefix.isEmpty {
-            if let sameSubnet = ipv4Addresses().first(where: { $0.hasPrefix(prefix + ".") }) {
-                return sameSubnet
+    struct Interface {
+        let name: String
+        let address: String
+        let addr: UInt32      // host byte order
+        let mask: UInt32      // host byte order
+        let canBroadcast: Bool
+        var broadcast: String { LocalNetwork.string(from: addr | ~mask) }
+        func contains(_ other: UInt32) -> Bool { mask != 0 && (other & mask) == (addr & mask) }
+    }
+
+    static func string(from value: UInt32) -> String {
+        "\((value >> 24) & 255).\((value >> 16) & 255).\((value >> 8) & 255).\(value & 255)"
+    }
+
+    static func number(from ip: String) -> UInt32? {
+        let parts = ip.split(separator: ".").compactMap { UInt32($0) }
+        guard parts.count == 4, parts.allSatisfy({ $0 <= 255 }) else { return nil }
+        return (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]
+    }
+
+    /// "::ffff:192.168.1.5%en0" -> "192.168.1.5"
+    static func normalize(_ remote: String) -> String {
+        var text = remote
+        if let percent = text.firstIndex(of: "%") { text = String(text[..<percent]) }
+        if let range = text.range(of: "::ffff:", options: [.caseInsensitive, .anchored]) {
+            text = String(text[range.upperBound...])
+        }
+        return text
+    }
+
+    /// Up, non-loopback IPv4 interfaces with their netmask. Home Wi-Fi is
+    /// usually en0; Personal Hotspot is a bridge interface on 172.20.10.1/28.
+    static func interfaces() -> [Interface] {
+        var results: [Interface] = []
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return results }
+        defer { freeifaddrs(ifaddr) }
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let entry = ptr.pointee
+            guard let sa = entry.ifa_addr, sa.pointee.sa_family == sa_family_t(AF_INET),
+                  let maskSA = entry.ifa_netmask else { continue }
+            let flags = Int32(entry.ifa_flags)
+            guard flags & IFF_UP != 0, flags & IFF_LOOPBACK == 0 else { continue }
+            let addr = sa.withMemoryRebound(to: sockaddr_in.self, capacity: 1) {
+                UInt32(bigEndian: $0.pointee.sin_addr.s_addr)
             }
+            let mask = maskSA.withMemoryRebound(to: sockaddr_in.self, capacity: 1) {
+                UInt32(bigEndian: $0.pointee.sin_addr.s_addr)
+            }
+            guard addr != 0 else { continue }
+            results.append(Interface(
+                name: String(cString: entry.ifa_name),
+                address: string(from: addr),
+                addr: addr,
+                mask: mask,
+                canBroadcast: flags & IFF_BROADCAST != 0 && flags & IFF_POINTOPOINT == 0
+            ))
+        }
+        return results
+    }
+
+    /// The phone's address on the network the remote device is on.
+    static func address(matching remote: String) -> String {
+        let clean = normalize(remote)
+        if let value = number(from: clean),
+           let match = interfaces().first(where: { $0.canBroadcast && $0.contains(value) }) {
+            return match.address
+        }
+        let prefix = clean.split(separator: ".").prefix(3).joined(separator: ".")
+        if !prefix.isEmpty,
+           let sameSubnet = ipv4Addresses().first(where: { $0.hasPrefix(prefix + ".") }) {
+            return sameSubnet
         }
         return bestAddress()
     }
 
+    /// Address shown in the app: the network the Kindle last synced on,
+    /// otherwise the hotspot, otherwise home Wi-Fi.
     static func bestAddress() -> String {
+        if let client = WakeBroadcaster.lastClientIP, let value = number(from: client),
+           let match = interfaces().first(where: { $0.canBroadcast && $0.contains(value) }) {
+            return match.address
+        }
         let addresses = ipv4Addresses()
         if let hotspot = addresses.first(where: { $0.hasPrefix("172.20.10.") }) {
             return hotspot
